@@ -136,6 +136,25 @@ LEDE — RECAP LAST WEEK, NOT THIS WEEK'S PREVIEW:
   do NOT call one side the "loser". A tie between the #1 and #12 teams
   is a marquee result — lean into it.
 
+PLAYOFF MODE — WHEN `playoff` IS PRESENT, IT IS THE STORY:
+- The regular season is over. `rankings` is the FROZEN final regular-season
+  table: you may cite a position from it ("finished the year #1"), but never
+  present it as a live board and never call it the power rankings of the
+  coming week. The masthead is a Postseason edition.
+- `playoff.seeds` is the field: seeds 1-3 are DIVISION WINNERS, 4-6 the
+  wildcards. Name the seed when you name the team.
+- `playoff.byes` are teams that did not play. Never describe a bye team as
+  having a game, a result or a score this week.
+- `playoff.games` is the slate. Use those teams and only those teams for
+  preview copy. If a game's side is "TBD" it means the league has not
+  resolved the slot — say so plainly ("waiting on the 4-5 winner"); do NOT
+  guess a team or invent a matchup.
+- `playoff.eliminated` are the teams whose season is over. It is fair to
+  name them with a line of respect; never rank them as if they are still in.
+- `lede.body` must recap LAST WEEK's playoff results if any are supplied.
+  Otherwise preview the round. Never write "power rankings" language in a
+  playoff edition.
+
 BY THE NUMBERS — MAKE THESE VARIES WEEK-TO-WEEK:
 - These boxes sit at the BOTTOM of the page and are the second thing
   commissioners and owners scan after the lede. They MUST feel fresh
@@ -426,6 +445,12 @@ def build_user_prompt(rankings: dict, site_cfg: dict, context: dict,
     # this the very first line of the user prompt forces the model to anchor
     # on it.
     week_header = f"THIS IS WEEK {wk} OF THE {season_type.upper()} SEASON.\n"
+    if rankings.get("playoff"):
+        week_header += (
+            "PLAYOFF MODE: the regular season is over and the bracket is live. "
+            "The `rankings` list is the FROZEN final regular-season table — cite it only as history. "
+            "The story is `playoff`: seeds, byes, this week's games, and who is out.\n"
+        )
 
     payload = {
         "league":              league_name,
@@ -437,6 +462,34 @@ def build_user_prompt(rankings: dict, site_cfg: dict, context: dict,
         "matchup_of_week":     motw_payload,
         "commissioner_handle": site_cfg.get("commissioner_handle"),
     }
+
+    # Playoff payload. The `rankings` list above is the FROZEN final
+    # regular-season table, so it must be framed as history; `playoff` is the
+    # live story.
+    playoff = rankings.get("playoff")
+    if playoff:
+        payload["rankings_frozen"] = True
+        payload["rankings_frozen_at_week"] = rankings.get("final_rankings_week")
+        payload["playoff"] = {
+            "round":               playoff.get("round"),
+            "rounds_total":        playoff.get("rounds_total"),
+            "championship_week":   playoff.get("championship_week"),
+            "seeds": [
+                {"seed": s["seed"], "team": s["team"], "record": s["record"],
+                 "division": s["division"], "division_winner": s["division_winner"]}
+                for s in playoff.get("seeds") or []
+            ],
+            "byes":       [b.get("team") for b in playoff.get("byes") or []],
+            "games": [
+                {"away": g["away"]["label"], "away_seed": g["away"].get("seed"),
+                 "home": g["home"]["label"], "home_seed": g["home"].get("seed"),
+                 "away_projected": g.get("away_projected"),
+                 "home_projected": g.get("home_projected"),
+                 "unresolved": g.get("unresolved")}
+                for g in playoff.get("games") or []
+            ],
+            "eliminated": [e.get("team") for e in playoff.get("eliminated") or []],
+        }
 
     # Last-week recap payload — pulled from rankings.json (built by
     # power_rankings._build_last_week_results from standings delta against

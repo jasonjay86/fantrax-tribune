@@ -455,3 +455,103 @@ html, body {
   body { background: #fff; }
   .paper { box-shadow: none; margin: 0; max-width: none; }
 }
+/* ===== PLAYOFF BRACKET =====
+   Rendered only from the first playoff week. Replaces the live power board:
+   the seeds, this week's fixtures and the eliminated field. */
+.bracket {
+  margin: 26px 0 10px;
+  padding: 18px 16px 16px;
+  border-top: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  background: rgba(110, 26, 26, 0.045);
+}
+.bracket-round {
+  text-align: center;
+  font-family: "Old Standard TT", serif;
+  font-style: italic;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faded);
+  margin-bottom: 14px;
+}
+.seeds {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  counter-reset: none;
+}
+.seed-row {
+  display: grid;
+  grid-template-columns: 26px 1fr auto auto auto;
+  gap: 10px;
+  align-items: baseline;
+  padding: 3px 0;
+  border-bottom: 1px dotted rgba(42, 38, 32, 0.25);
+  font-family: "Old Standard TT", serif;
+  font-size: 15px;
+}
+.seed-row:last-child { border-bottom: none; }
+.seed-no {
+  font-weight: 700;
+  color: var(--accent);
+  text-align: right;
+}
+.seed-team { font-weight: 600; }
+.seed-rec { color: var(--ink-faded); font-size: 13px; font-variant-numeric: tabular-nums; }
+.seed-tag {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faded);
+  border: 1px solid rgba(42, 38, 32, 0.35);
+  padding: 1px 5px;
+}
+.seed-bye {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  font-weight: 700;
+}
+.bracket-games {
+  margin: 12px 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(42, 38, 32, 0.3);
+}
+.bracket-game {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 0;
+  font-family: "Old Standard TT", serif;
+  font-size: 16px;
+}
+.bg-side em { color: var(--ink-faded); font-style: normal; font-size: 12px; }
+.bg-vs { font-style: italic; color: var(--accent); }
+.bg-proj {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--ink-faded);
+  text-transform: uppercase;
+}
+.bracket-out {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(42, 38, 32, 0.3);
+  font-size: 12px;
+  font-style: italic;
+  color: var(--ink-faded);
+  text-align: center;
+}
+.section-note {
+  margin: 2px 0 12px;
+  text-align: center;
+  font-family: "Old Standard TT", serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-faded);
+}

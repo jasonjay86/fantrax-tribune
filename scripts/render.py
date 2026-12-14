@@ -48,6 +48,9 @@ def build_context(rankings: dict, commentary: dict | None, site_cfg: dict,
         "rankings_blurb":   rankings_blurb,
         "by_the_numbers":   by_the_numbers,
         "closing":          closing,
+        "playoff":          rankings.get("playoff"),
+        "rankings_frozen":  bool(rankings.get("rankings_frozen")),
+        "final_rankings_week": rankings.get("final_rankings_week"),
         "path_prefix":      path_prefix,  # "" for index.html, "../" for editions/
         "generated_at":     datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }

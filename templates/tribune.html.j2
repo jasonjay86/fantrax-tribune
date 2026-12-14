@@ -43,6 +43,45 @@
   </article>
   {% endif %}
 
+  {% if playoff %}
+  <aside class="bracket">
+    <div class="kicker accent">── The Bracket ──</div>
+    <div class="bracket-round">Round {{ playoff.round }} of {{ playoff.rounds_total }}
+      · Week {{ playoff.week }} · {{ playoff.num_teams }} teams left</div>
+
+    <ol class="seeds">
+      {% for s in playoff.seeds %}
+      <li class="seed-row">
+        <span class="seed-no">{{ s.seed }}</span>
+        <span class="seed-team">{{ s.team }}</span>
+        <span class="seed-rec">{{ s.record }}</span>
+        {% if s.division_winner %}<span class="seed-tag">{{ s.division }}</span>{% endif %}
+        {% if s.seed in playoff.byes|map(attribute='seed')|list %}<span class="seed-bye">BYE</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+
+    {% if playoff.games %}
+    <div class="bracket-games">
+      {% for g in playoff.games %}
+      <div class="bracket-game">
+        <span class="bg-side">{{ g.away.label }}{% if g.away.seed is not none %} <em>({{ g.away.seed }})</em>{% endif %}</span>
+        <span class="bg-vs">v</span>
+        <span class="bg-side">{{ g.home.label }}{% if g.home.seed is not none %} <em>({{ g.home.seed }})</em>{% endif %}</span>
+        {% if g.away_projected and g.home_projected %}
+        <span class="bg-proj">{{ g.away_projected|round(1) }}–{{ g.home_projected|round(1) }} projected</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if playoff.eliminated %}
+    <div class="bracket-out">Season over: {% for e in playoff.eliminated %}{{ e.team }}{% if not loop.last %}, {% endif %}{% endfor %}</div>
+    {% endif %}
+  </aside>
+  {% endif %}
+
   {% if matchup_of_week %}
   <aside class="motw">
     <div class="kicker accent">── Matchup of the Week ──</div>
@@ -110,7 +149,10 @@
 
 <!-- ===== POWER RANKINGS ===== -->
 <section class="rankings">
-  <div class="kicker">── The Power Rankings ──</div>
+  <div class="kicker">── {% if rankings_frozen %}Final Regular-Season Rankings{% else %}The Power Rankings{% endif %} ──</div>
+  {% if rankings_frozen %}
+  <p class="section-note">Frozen at the close of Week {{ final_rankings_week }} — the season these numbers describe is over. The bracket above is the live story.</p>
+  {% endif %}
   <table class="rankings-table">
     <thead>
       <tr>

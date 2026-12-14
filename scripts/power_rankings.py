@@ -18,6 +18,8 @@ import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
+from playoff_mode import build_playoff, is_playoff_week, playoff_settings
+
 
 def load_generic_names(repo_root: Path) -> dict[str, str]:
     """
@@ -862,6 +864,40 @@ def main():
     cfg    = json.loads(Path(args.config).read_text())
     generic_names = load_generic_names(Path(".").resolve())
     result = compute_rankings(bundle, cfg["weights"], generic_names=generic_names)
+
+    # ---------------- playoff mode ----------------
+    # Once the bracket opens the power formula stops meaning anything: its
+    # inputs (regular-season record, PF, SoS, all-play) describe a season that
+    # is over, and only six teams are still playing. So from the first playoff
+    # week the table is FROZEN as the final regular-season verdict and the
+    # bracket becomes the live story.
+    if is_playoff_week(bundle, result["week"]):
+        result["season_type"] = "postseason"
+        frozen_path = Path("state") / "final_regular_rankings.json"
+        if frozen_path.exists():
+            try:
+                frozen = json.loads(frozen_path.read_text())
+            except json.JSONDecodeError:
+                frozen = []
+        else:
+            frozen = result["rankings"]
+            frozen_path.parent.mkdir(parents=True, exist_ok=True)
+            frozen_path.write_text(json.dumps(frozen, indent=1))
+            print(f"[power_rankings] froze final regular-season rankings "
+                  f"({len(frozen)} teams) at week {result['week']}")
+        if frozen:
+            result["rankings"] = frozen
+            result["rankings_frozen"] = True
+        result["final_rankings_week"] = playoff_settings(bundle)["last_regular"]
+        result["playoff"] = build_playoff(bundle, result["week"])
+        # The MOTW selector reads opponent names, which the bracket does not
+        # populate until the league resolves each slot. The bracket block
+        # carries the fixtures instead.
+        result["matchup_of_week"] = None
+        print(f"[power_rankings] playoff mode: round "
+              f"{result['playoff']['round']}/{result['playoff']['rounds_total']}, "
+              f"{len(result['playoff']['games'])} game(s), "
+              f"{len(result['playoff']['byes'])} bye(s)")
 
     Path(args.out).write_text(json.dumps(result, indent=2))
     # Save cumulative standings snapshot so the NEXT run can compute
